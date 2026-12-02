@@ -53,6 +53,8 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(csrf -> csrf.requireCsrfProtectionMatcher(new OrRequestMatcher(
+                        new AntPathRequestMatcher("/registro-admin", "POST"),
+                        new AntPathRequestMatcher("/test/status/force-notif", "POST"),
                         new AntPathRequestMatcher("/asesor/vehiculos/*/compartir", "POST"),
                         new AntPathRequestMatcher("/admin/versiones-app", "POST"),
                         new AntPathRequestMatcher("/admin/versiones-app/*/publicar", "POST"),
@@ -64,7 +66,6 @@ public class SecurityConfig {
                                 "/ubicaciones",
                                 "/terminos",
                                 "/cookies",
-                                "/registro-admin",
                                 "/usuario",
                                 "/registro",
                                 "/vehiculos",
@@ -84,9 +85,12 @@ public class SecurityConfig {
                                 "/STloginup.css",
                                 "/uploads/**",
                                 "/auth/**",
-                                "/test/status/**",
                                 "/api/n8n/**"
                         ).permitAll()
+                        .requestMatchers("/registro-admin", "/test/status/**", "/api/chatbot/mcp")
+                        .hasRole("ADMINISTRADOR")
+                        .requestMatchers("/cargar-usuarios", "/predecir-usuario", "/predecir-usuario-old", "/prediccion")
+                        .hasAnyRole("ADMINISTRADOR", "TRABAJADOR", "TRB_GESTOR", "TRB_ANALISIS", "TRB_ASESOR")
                         .requestMatchers("/asesor/vehiculos/*/compartir").hasRole("TRB_ASESOR")
                         .requestMatchers("/usuario/perfil/ofertas").hasRole("USUARIO")
                         .requestMatchers("/perfil_gestor").hasRole("TRB_GESTOR")

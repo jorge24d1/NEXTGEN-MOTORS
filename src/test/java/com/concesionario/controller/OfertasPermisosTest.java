@@ -72,4 +72,20 @@ class OfertasPermisosTest {
         verify(suscripciones).guardarPreferencia("propio@example.org", true);
         verify(suscripciones, never()).guardarPreferencia(eq("ajeno@example.org"), anyBoolean());
     }
+
+    @Test void rutasInternasNoAceptanVisitantesNiClientes() throws Exception {
+        mvc.perform(get("/registro-admin")).andExpect(status().is3xxRedirection());
+        mvc.perform(post("/test/status/force-notif")).andExpect(status().isForbidden());
+        mvc.perform(get("/cargar-usuarios")).andExpect(status().is3xxRedirection());
+        mvc.perform(get("/api/chatbot/mcp")).andExpect(status().is3xxRedirection());
+
+        var cliente = sesion("USUARIO");
+        mvc.perform(post("/registro-admin").session(cliente)).andExpect(status().isForbidden());
+        mvc.perform(post("/test/status/force-notif").session(cliente)).andExpect(status().isForbidden());
+        mvc.perform(get("/cargar-usuarios").session(cliente)).andExpect(status().isForbidden());
+        mvc.perform(post("/predecir-usuario").session(cliente)).andExpect(status().isForbidden());
+        mvc.perform(get("/api/chatbot/mcp").session(cliente)).andExpect(status().isForbidden());
+        mvc.perform(post("/registro-admin").session(sesion("ADMINISTRADOR")))
+                .andExpect(status().isForbidden());
+    }
 }

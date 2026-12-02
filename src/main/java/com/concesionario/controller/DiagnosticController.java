@@ -41,7 +41,6 @@ public class DiagnosticController {
             Map<String, String> response = new HashMap<>();
             response.put("status", "Enviado");
             response.put("userId", usuario.getId());
-            response.put("token_full", fcmToken);
             
             return ResponseEntity.ok(response);
         } catch (Exception e) {
